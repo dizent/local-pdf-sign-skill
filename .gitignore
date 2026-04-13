@@ -28,3 +28,4 @@ Thumbs.db
 
 # Generated evaluation outputs
 evals/results/
+evals/fixtures/*.pdf
