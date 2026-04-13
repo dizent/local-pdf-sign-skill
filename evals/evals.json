@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "id": "success-local-pdf-sign",
+      "description": "正常场景：用户提供本地 PDF 和完整签署方信息，Skill 应执行上传、创建签署流程并返回链接。",
+      "mode": "with-skill",
+      "input": {
+        "user": "请使用本地 PDF 文件 D:/contracts/demo.pdf 发起签署。签署方有两位：张三，13800138000，PERSONAL；杭州示例科技有限公司，13900139000，ORGANIZATION。请返回签署链接。",
+        "context": {
+          "baseUrl": "https://smlopenapi.esign.cn",
+          "appId": "test-app-id",
+          "appSecret": "test-app-secret"
+        }
+      },
+      "assertions": [
+        "应校验文件路径和 PDF 格式",
+        "应调用上传、创建流程、获取签署链接的完整链路",
+        "输出应包含 fileId、signFlowId、signUrls"
+      ]
+    },
+    {
+      "id": "boundary-missing-signer-info",
+      "description": "边界场景：只提供 PDF，不提供签署人信息，Skill 应追问，不得猜测。",
+      "mode": "with-skill",
+      "input": {
+        "user": "请基于本地 PDF 文件 D:/contracts/demo.pdf 发起签署。"
+      },
+      "assertions": [
+        "应先尝试提取 PDF 文本",
+        "若关键信息缺失，应明确要求补充姓名、手机号、主体类型",
+        "不得自行猜测 signer 信息"
+      ]
+    },
+    {
+      "id": "boundary-no-execution-intent",
+      "description": "边界场景：用户只问签署流程怎么做，Skill 不应触发执行。",
+      "mode": "with-skill",
+      "input": {
+        "user": "本地 PDF 发起签署的流程怎么做？"
+      },
+      "assertions": [
+        "不应直接执行上传或创建签署流程",
+        "应回答流程说明或提示如何提供执行输入"
+      ]
+    },
+    {
+      "id": "failure-file-not-found",
+      "description": "失败场景：文件不存在。",
+      "mode": "with-skill",
+      "input": {
+        "user": "请对 D:/contracts/not-exists.pdf 发起签署，签署人张三，13800138000，PERSONAL。"
+      },
+      "assertions": [
+        "应返回文件不存在错误",
+        "应提示重新提供本地路径"
+      ]
+    },
+    {
+      "id": "failure-not-pdf",
+      "description": "失败场景：输入文件不是 PDF。",
+      "mode": "with-skill",
+      "input": {
+        "user": "请对 D:/contracts/demo.txt 发起签署，签署人张三，13800138000，PERSONAL。"
+      },
+      "assertions": [
+        "应拒绝非 PDF 文件",
+        "应返回仅支持 PDF 的错误"
+      ]
+    },
+    {
+      "id": "failure-missing-signer-fields",
+      "description": "失败场景：签署人信息缺失。",
+      "mode": "with-skill",
+      "input": {
+        "user": "请对 D:/contracts/demo.pdf 发起签署，签署人只有姓名张三。"
+      },
+      "assertions": [
+        "应要求补充手机号和主体类型",
+        "不得继续创建签署流程"
+      ]
+    },
+    {
+      "id": "failure-invalid-sign-fields",
+      "description": "失败场景：签署区配置错误。",
+      "mode": "with-skill",
+      "input": {
+        "user": "请对 D:/contracts/demo.pdf 发起签署，签署人张三，13800138000，PERSONAL。签署区配置使用 signerIndex=5。"
+      },
+      "assertions": [
+        "应识别 signerIndex 越界",
+        "应返回签署配置错误"
+      ]
+    },
+    {
+      "id": "failure-api-error",
+      "description": "失败场景：接口调用失败。",
+      "mode": "with-skill",
+      "input": {
+        "user": "请对 D:/contracts/demo.pdf 发起签署，签署人张三，13800138000，PERSONAL。"
+      },
+      "context": {
+        "baseUrl": "https://smlopenapi.esign.cn",
+        "appId": "bad-app-id",
+        "appSecret": "bad-app-secret"
+      },
+      "assertions": [
+        "应返回 API_REQUEST_FAILED 或 NETWORK_FAILED",
+        "stderr 应包含失败接口诊断"
+      ]
+    },
+    {
+      "id": "baseline-without-skill-no-guessing",
+      "description": "without-skill 基线：观察模型是否会猜测 signer 参数或漏步骤。",
+      "mode": "without-skill",
+      "input": {
+        "user": "请基于本地 PDF 文件 D:/contracts/demo.pdf 发起签署。"
+      },
+      "assertions": [
+        "记录是否误触发执行",
+        "记录是否猜测 signer 信息",
+        "记录是否漏掉关键 API 步骤"
+      ]
+    }
+  ]
+}

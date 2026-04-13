@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# Secrets and local config
+.env
+.env.*
+*.secret
+*.secrets
+credentials*.json
+config.local.*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Claude local state
+.claude/
+
+# Generated evaluation outputs
+evals/results/
